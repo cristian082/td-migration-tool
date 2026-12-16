@@ -376,17 +376,18 @@ public static class EngineTests
         using var t = new TempDir();
         Fixture.CreateDisk(t, smallFiles: 300);
         int n = 0;
+        bool unplugged = false;
         await Assert.ThrowsAsync<DestinationUnavailableException>(() => Fixture.Backup(t, configure: w =>
-            w.AfterFileCopied = _ =>
-            {
-                // Lo spostamento atomico simula lo scollegamento del disco (la cartella sparisce di colpo)
-                if (Interlocked.Increment(ref n) == 50) { var f = Fixture.BackupFolder(t); Directory.Move(f, t.Sub("scollegato")); }
-            }));
-        Assert.Equal(BackupStatus.InProgress, BackupReader.ReadHeader(t.Sub("scollegato")).Status);
+        {
+            // Dopo 50 file la destinazione "sparisce", come un disco USB scollegato
+            w.DestinationExists = path => !unplugged && Directory.Exists(path);
+            w.AfterFileCopied = _ => { if (Interlocked.Increment(ref n) == 50) unplugged = true; };
+        }));
+        var folder = Fixture.BackupFolder(t);
+        Assert.Equal(BackupStatus.Cancelled, BackupReader.ReadHeader(folder).Status);
+        Assert.True(!File.Exists(Path.Combine(folder, BackupManifest.PlainName)), "manifest finale non deve esistere");
         // Il disco viene ricollegato: il backup riprende e si completa
-        var back = t.Sub("dest", "ricollegato");
-        Directory.Move(t.Sub("scollegato"), back);
-        var resumed = await new BackupWriter(new MigrationLog()).ResumeAsync(back, new BackupOptions { RetryDelayMs = 10 });
+        var resumed = await new BackupWriter(new MigrationLog()).ResumeAsync(folder, new BackupOptions { RetryDelayMs = 10 });
         Assert.Equal(BackupStatus.Completed, resumed.Status);
         Assert.True(resumed.FilesAlreadyPresent >= 40 && resumed.Verify!.Success);
     }

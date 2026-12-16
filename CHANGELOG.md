@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) · versionamento semantico.
 
+## [Non rilasciato]
+### Corretto
+- Test di scollegamento del disco reso affidabile su Windows (la destinazione sparita viene simulata senza spostare cartelle con file aperti).
+- GitHub Actions aggiornate (checkout/setup-dotnet v5).
+
 ## [0.2.0-alpha] – 2026-12-16
 ### Aggiunto
 - Motore di analisi: profili Windows (ProfileList/SID, account locali, dominio, Entra ID), cartelle note anche reindirizzate, catalogo categorie (Outlook PST e firme, Office, Thunderbird, Firefox, preferiti Chrome/Edge/Brave, Sticky Notes, sfondo, cartelle pubbliche, dischi secondari, cartelle personalizzate), esclusioni di cache e credenziali, gestione junction/symlink e segnaposto OneDrive.

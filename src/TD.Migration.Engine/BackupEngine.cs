@@ -150,6 +150,9 @@ public sealed class BackupWriter(MigrationLog log, IFreeSpaceProvider? freeSpace
     /// <summary>Chiamato dopo ogni file copiato (usato dai test per simulare interruzioni).</summary>
     public Action<FileRecord>? AfterFileCopied { get; set; }
 
+    /// <summary>Controllo di presenza della destinazione (sostituibile nei test per simulare lo scollegamento del disco).</summary>
+    public Func<string, bool> DestinationExists { get; set; } = Directory.Exists;
+
     public static long EstimateRequiredBytes(IReadOnlyCollection<FileRecord> files, bool encrypted, double margin)
     {
         long data = files.Sum(f => f.Size);
@@ -365,7 +368,7 @@ public sealed class BackupWriter(MigrationLog log, IFreeSpaceProvider? freeSpace
         {
             long counted = 0;
             // Non ricreare mai la cartella del backup: se è sparita il disco è stato scollegato o la condivisione persa.
-            if (!Directory.Exists(folder))
+            if (!DestinationExists(folder))
                 throw new DestinationUnavailableException("Il disco o la condivisione di destinazione non è più disponibile (scollegato?).");
             try
             {
@@ -407,7 +410,7 @@ public sealed class BackupWriter(MigrationLog log, IFreeSpaceProvider? freeSpace
             {
                 tracker.AddBytes(-counted);
                 TryDelete(tmp);
-                if (!Directory.Exists(folder))
+                if (!DestinationExists(folder))
                     throw new DestinationUnavailableException("Il disco o la condivisione di destinazione non è più disponibile (scollegato?).", e);
                 if (e is IOException io && IoErrors.IsDiskFull(io))
                     throw new MigrationException("Spazio esaurito sulla destinazione durante la copia.", e);

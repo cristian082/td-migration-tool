@@ -38,7 +38,7 @@ Eseguire: `dotnet run --project tests/TD.Migration.Tests` (oppure `build/build.p
 ## Da effettuare (non ancora eseguiti)
 | Caso | Dove |
 |---|---|
-| Compilazione e avvio dell'interfaccia WPF | Windows 10/11 o GitHub Actions (nell'ambiente di sviluppo NuGet non era raggiungibile) |
+| Avvio e uso dell'interfaccia WPF (la compilazione riesce in GitHub Actions) | Windows 10/11 |
 | Rilevamento profili reali (ProfileList, SID, account Microsoft/Entra ID), cartelle note via API | Windows 10 e 11 |
 | Permessi insufficienti (utente standard che legge altri profili) | Windows |
 | Rimozione fisica del disco USB durante la copia | Hardware reale |
