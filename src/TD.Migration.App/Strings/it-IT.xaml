@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Testi dell'interfaccia. Per tradurre: copiare il file (es. en-US.xaml) e caricarlo in App.ApplyLanguage. -->
+    <sys:String x:Key="App.Title">TD Migration Tool</sys:String>
+    <sys:String x:Key="App.Maker">Tecnico Digitale</sys:String>
+    <sys:String x:Key="Nav.Home">Home</sys:String>
+
+    <sys:String x:Key="Home.Welcome">Cosa vuoi fare?</sys:String>
+    <sys:String x:Key="Home.Subtitle">Migrazione di dati, profili e configurazioni tra computer Windows. Nessun dato originale viene mai eliminato.</sys:String>
+    <sys:String x:Key="Home.Transfer">Trasferisci da questo PC</sys:String>
+    <sys:String x:Key="Home.Transfer.Desc">Prepara i dati di questo computer per il nuovo PC</sys:String>
+    <sys:String x:Key="Home.Receive">Ricevi dati su questo PC</sys:String>
+    <sys:String x:Key="Home.Receive.Desc">Importa i dati preparati sul vecchio computer</sys:String>
+    <sys:String x:Key="Home.Backup">Crea backup</sys:String>
+    <sys:String x:Key="Home.Backup.Desc">Backup portatile su disco esterno o NAS, anche cifrato</sys:String>
+    <sys:String x:Key="Home.Restore">Ripristina backup</sys:String>
+    <sys:String x:Key="Home.Restore.Desc">Ripristina un backup con verifica d'integrità</sys:String>
+    <sys:String x:Key="Home.Recover">Recupera dati da un vecchio disco</sys:String>
+    <sys:String x:Key="Home.Recover.Desc">Disco collegato via USB, senza avviare il vecchio Windows</sys:String>
+    <sys:String x:Key="Home.Analyze">Analizza computer</sys:String>
+    <sys:String x:Key="Home.Analyze.Desc">Utenti, dati, spazio e programmi installati</sys:String>
+    <sys:String x:Key="Home.History">Cronologia migrazioni</sys:String>
+    <sys:String x:Key="Home.History.Desc">Operazioni eseguite e relativi report</sys:String>
+    <sys:String x:Key="Home.Settings">Impostazioni</sys:String>
+    <sys:String x:Key="Home.Settings.Desc">Tema, modalità avanzata, prestazioni</sys:String>
+
+    <sys:String x:Key="Wizard.Back">Indietro</sys:String>
+    <sys:String x:Key="Wizard.Next">Avanti</sys:String>
+    <sys:String x:Key="Wizard.Cancel">Annulla</sys:String>
+    <sys:String x:Key="Wizard.Browse">Sfoglia…</sys:String>
+</ResourceDictionary>

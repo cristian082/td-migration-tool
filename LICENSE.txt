@@ -1,0 +1,8 @@
+TD Migration Tool
+Copyright (c) 2026 Tecnico Digitale – CRISOFT di Cristiano Salidu. Tutti i diritti riservati.
+
+Il codice sorgente e gli eseguibili sono di proprietà esclusiva del titolare.
+Non è concessa alcuna licenza d'uso, copia, modifica o distribuzione senza autorizzazione scritta del titolare.
+Il programma è fornito "così com'è", senza garanzie di alcun tipo.
+
+(Testo provvisorio: i termini d'uso per clienti e altri tecnici sono una decisione commerciale/legale del titolare.)

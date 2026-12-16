@@ -1,0 +1,198 @@
+<UserControl x:Class="TD.Migration.App.Pages.BackupWizard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <WrapPanel x:Name="StepsBar" Grid.Row="0" Margin="0,0,0,8"/>
+
+        <Grid Grid.Row="1">
+            <!-- 1. Sorgente -->
+            <ScrollViewer x:Name="StepSource" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock x:Name="SourceTitle" Style="{StaticResource H1}" Text="Da dove prendere i dati?"/>
+                    <TextBlock x:Name="SourceIntro" Style="{StaticResource MutedText}"/>
+                    <Border x:Name="LanNotice" Style="{StaticResource InfoBox}" Visibility="Collapsed">
+                        <TextBlock TextWrapping="Wrap" Text="Il trasferimento diretto in rete tra i due PC è in sviluppo (versione 0.3). Per ora i dati vengono salvati su un disco esterno o su un NAS; poi sul nuovo PC si usa «Ricevi dati su questo PC»."/>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <RadioButton x:Name="RadioThisPc" GroupName="src" IsChecked="True" Checked="SourceMode_Changed">
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="SemiBold">Questo computer</Run><LineBreak/><Run Foreground="{DynamicResource Muted}">Il Windows in uso: utenti, documenti, posta e configurazioni.</Run></TextBlock>
+                            </RadioButton>
+                            <RadioButton x:Name="RadioOffline" GroupName="src" Margin="0,10,0,0" Checked="SourceMode_Changed">
+                                <TextBlock TextWrapping="Wrap"><Run FontWeight="SemiBold">Vecchio disco collegato a questo PC</Run><LineBreak/><Run Foreground="{DynamicResource Muted}">Disco SATA/NVMe tramite adattatore USB. Viene solo letto, il vecchio Windows non viene avviato.</Run></TextBlock>
+                            </RadioButton>
+                            <StackPanel x:Name="OfflinePanel" Margin="26,8,0,0" IsEnabled="False">
+                                <TextBlock Text="Installazioni di Windows trovate:" Margin="0,0,0,4"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox x:Name="OfflineRoots" MinWidth="320" DisplayMemberPath="Display"/>
+                                    <Button Content="Aggiorna" Click="RefreshOffline_Click"/>
+                                    <Button Content="{DynamicResource Wizard.Browse}" Click="BrowseOffline_Click"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0" FontSize="12"
+                                           Text="Dischi protetti da BitLocker: sbloccarli prima da Esplora file con la password o la chiave di ripristino del cliente."/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="AdminNotice" Style="{StaticResource WarnBox}" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Riavvia come amministratore" Click="Elevate_Click"/>
+                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="Senza privilegi di amministratore non è possibile leggere i profili degli altri utenti né i file protetti di un disco offline."/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 2. Analisi -->
+            <Grid x:Name="StepAnalysis" Visibility="Collapsed">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="560">
+                    <TextBlock Style="{StaticResource H1}" Text="Analisi in corso…" HorizontalAlignment="Center"/>
+                    <ProgressBar x:Name="AnalysisBar" IsIndeterminate="True" Margin="0,12"/>
+                    <TextBlock x:Name="AnalysisText" Style="{StaticResource MutedText}" TextAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 3. Selezione -->
+            <Grid x:Name="StepSelect" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Cosa trasferire"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="Gli elementi consigliati sono già selezionati. Cache, file temporanei, programmi e password protette non vengono mai copiati."/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8">
+                    <StackPanel x:Name="SelectionPanel"/>
+                </ScrollViewer>
+                <DockPanel Grid.Row="2">
+                    <Button x:Name="AddFolderButton" DockPanel.Dock="Right" Content="Aggiungi cartella…" Click="AddFolder_Click"/>
+                    <TextBlock x:Name="SelectionSummary" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Grid>
+
+            <!-- 4. Destinazione -->
+            <ScrollViewer x:Name="StepDestination" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource H1}" Text="Dove salvare i dati"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="Disco esterno (HDD/SSD USB), chiavetta capiente oppure cartella condivisa / NAS (\\server\cartella). Il backup viene creato in una nuova sottocartella."/>
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Unità disponibili:" Margin="0,0,0,4"/>
+                            <WrapPanel x:Name="DriveButtons"/>
+                            <TextBlock Text="Cartella di destinazione:" Margin="0,10,0,4"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{DynamicResource Wizard.Browse}" Click="BrowseDest_Click"/>
+                                <TextBox x:Name="DestPath" TextChanged="DestPath_TextChanged"/>
+                            </DockPanel>
+                            <TextBlock x:Name="DestFree" Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
+                            <StackPanel x:Name="NasPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                                <TextBlock Text="Credenziali della condivisione (usate solo per questa sessione, mai salvate):" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBox x:Name="NasUser" Width="220" ToolTip="Utente (es. NAS\tecnico)"/>
+                                    <PasswordBox x:Name="NasPassword" Width="200" Margin="8,0,0,0"/>
+                                    <Button Content="Connetti" Click="ConnectNas_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Nome del backup (es. cliente):"/>
+                            <TextBox x:Name="LabelBox" Margin="0,4,0,8" MaxLength="80"/>
+                            <CheckBox x:Name="EncryptCheck" Content="Cifra il backup con una password (AES-256) — consigliato se il disco lascia l'ufficio" Checked="Encrypt_Changed" Unchecked="Encrypt_Changed"/>
+                            <StackPanel x:Name="PasswordPanel" Orientation="Horizontal" Margin="24,4,0,0" Visibility="Collapsed">
+                                <StackPanel><TextBlock Text="Password (min. 8 caratteri)" FontSize="12"/><PasswordBox x:Name="Pwd1" Width="220"/></StackPanel>
+                                <StackPanel Margin="12,0,0,0"><TextBlock Text="Ripeti password" FontSize="12"/><PasswordBox x:Name="Pwd2" Width="220"/></StackPanel>
+                            </StackPanel>
+                            <TextBlock x:Name="PasswordWarning" Margin="24,4,0,0" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Visibility="Collapsed"
+                                       Text="Senza password il backup non è recuperabile: annotarla in un luogo sicuro e separato dal disco."/>
+                            <CheckBox x:Name="SimulateCheck" Margin="0,10,0,0" Content="Modalità simulazione: calcola tutto senza scrivere alcun file"/>
+                            <StackPanel x:Name="AdvancedPanel" Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="Copie in parallelo:" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="ParallelBox" Width="70" Margin="8,0,0,0"/>
+                                <TextBlock Style="{StaticResource MutedText}" Margin="8,0,0,0" VerticalAlignment="Center" Text="(1-2 per dischi meccanici e NAS lenti, 4-8 per SSD)"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 5. Verifica preliminare e anteprima -->
+            <Grid x:Name="StepCheck" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Verifica preliminare"/>
+                    <TextBlock x:Name="CheckStatus" Style="{StaticResource MutedText}"/>
+                    <ProgressBar x:Name="CheckBar" IsIndeterminate="True" Margin="0,6" Visibility="Collapsed"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                    <StackPanel x:Name="CheckPanel"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 6. Trasferimento -->
+            <Grid x:Name="StepRun" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="RunTitle" Style="{StaticResource H1}" Text="Copia in corso…"/>
+                    <ProgressBar x:Name="RunBar" Maximum="100" Height="20" Margin="0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="File" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunFiles" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="1"><TextBlock Text="Dati" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunBytes" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Velocità" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunSpeed" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="3"><TextBlock Text="Tempo residuo" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunEta" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="RunCurrent" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,8"/>
+                    <TextBlock Text="Avvisi ed errori:" Margin="0,6,0,4"/>
+                </StackPanel>
+                <ListBox x:Name="RunLog" Grid.Row="1" FontFamily="Consolas" FontSize="12"/>
+            </Grid>
+
+            <!-- 7. Report -->
+            <ScrollViewer x:Name="StepReport" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock x:Name="ReportTitle" Style="{StaticResource H1}"/>
+                    <TextBlock x:Name="ReportOutcome" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <TextBlock x:Name="ReportDetails" TextWrapping="Wrap" Style="{StaticResource MutedText}"/>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button x:Name="OpenReportButton" Style="{StaticResource PrimaryButton}" Content="Apri il report" Click="OpenReport_Click"/>
+                        <Button x:Name="OpenFolderButton" Content="Apri la cartella del backup" Click="OpenFolder_Click"/>
+                        <Button x:Name="ResumeButton" Content="Riprendi il backup" Click="Resume_Click" Visibility="Collapsed"/>
+                    </WrapPanel>
+                    <Border x:Name="NextStepsBox" Style="{StaticResource InfoBox}" Margin="0,16,0,0">
+                        <TextBlock TextWrapping="Wrap" Text="Prossimo passo: collegare il disco (o raggiungere il NAS) dal nuovo computer, avviare TD Migration Tool e scegliere «Ricevi dati su questo PC»."/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <DockPanel>
+                <Button x:Name="CancelButton" DockPanel.Dock="Left" Content="{DynamicResource Wizard.Cancel}" Click="Cancel_Click"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BackButton" Content="{DynamicResource Wizard.Back}" Click="Back_Click"/>
+                    <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Wizard.Next}" Click="Next_Click" MinWidth="140"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,159 @@
+<UserControl x:Class="TD.Migration.App.Pages.RestoreWizard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <WrapPanel x:Name="StepsBar" Margin="0,0,0,8"/>
+
+        <Grid Grid.Row="1">
+            <!-- 1. Scelta del backup -->
+            <ScrollViewer x:Name="StepPick" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource H1}" Text="Quale backup ripristinare?"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="Collegare il disco con il backup creato sul vecchio PC, oppure indicare il percorso del NAS. I backup trovati compaiono qui sotto."/>
+                    <Border Style="{StaticResource Card}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Cerca di nuovo" Click="Search_Click"/>
+                                <TextBlock Text="Backup trovati sui dischi collegati:" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ListBox x:Name="FoundList" MinHeight="90" MaxHeight="220" Margin="0,6,0,0" DisplayMemberPath="Display" SelectionChanged="Found_SelectionChanged"/>
+                            <TextBlock Text="Oppure cartella del backup (la cartella TD-Backup_…):" Margin="0,10,0,4"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="{DynamicResource Wizard.Browse}" Click="Browse_Click"/>
+                                <TextBox x:Name="BackupPath" TextChanged="BackupPath_TextChanged"/>
+                            </DockPanel>
+                            <StackPanel x:Name="NasPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                                <TextBlock Text="Credenziali della condivisione (solo per questa sessione, mai salvate):"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBox x:Name="NasUser" Width="220"/>
+                                    <PasswordBox x:Name="NasPassword" Width="200" Margin="8,0,0,0"/>
+                                    <Button Content="Connetti" Click="ConnectNas_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="InfoCard" Style="{StaticResource Card}" Margin="0,10,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="InfoText" TextWrapping="Wrap"/>
+                            <StackPanel x:Name="PasswordRow" Margin="0,8,0,0" Visibility="Collapsed">
+                                <TextBlock Text="Il backup è cifrato. Password:"/>
+                                <PasswordBox x:Name="BackupPassword" Width="260" HorizontalAlignment="Left" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="OpenStatus" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 2. Contenuto -->
+            <Grid x:Name="StepContent" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Cosa ripristinare"/>
+                    <TextBlock x:Name="ContentIntro" Style="{StaticResource MutedText}"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8">
+                    <StackPanel x:Name="ContentPanel"/>
+                </ScrollViewer>
+                <TextBlock x:Name="ContentSummary" Grid.Row="2" FontWeight="SemiBold"/>
+            </Grid>
+
+            <!-- 3. Utenti -->
+            <ScrollViewer x:Name="StepUsers" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource H1}" Text="Associazione degli utenti"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="Per ogni utente del vecchio computer scegliere l'utente di questo PC che riceverà i dati. Se l'utente non esiste ancora, crearlo in Windows e accedervi almeno una volta."/>
+                    <StackPanel x:Name="UsersPanel" Margin="0,10,0,0"/>
+                    <Border x:Name="UsersAdminNotice" Style="{StaticResource WarnBox}" Visibility="Collapsed">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Riavvia come amministratore" Click="Elevate_Click"/>
+                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Text="Per scrivere nel profilo di un altro utente servono i privilegi di amministratore."/>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource H2}" Text="File già presenti sul nuovo PC"/>
+                    <RadioButton x:Name="PolicyKeepBoth" GroupName="pol" IsChecked="True" Content="Mantieni entrambi: il file migrato viene salvato come «nome (migrato)» (consigliato)"/>
+                    <RadioButton x:Name="PolicyNewer" GroupName="pol" Content="Sostituisci solo se il file del backup è più recente (il vecchio viene rinominato, non eliminato)"/>
+                    <RadioButton x:Name="PolicyReplace" GroupName="pol" Content="Sostituisci sempre (il file presente viene rinominato «(precedente)», non eliminato)"/>
+                    <RadioButton x:Name="PolicySkip" GroupName="pol" Content="Non toccare i file già presenti"/>
+                    <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0" Text="I file identici vengono riconosciuti tramite SHA-256 e non vengono duplicati."/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 4. Anteprima -->
+            <Grid x:Name="StepPreview" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Anteprima del ripristino"/>
+                    <TextBlock x:Name="PreviewStatus" Style="{StaticResource MutedText}"/>
+                    <ProgressBar x:Name="PreviewBar" IsIndeterminate="True" Margin="0,6" Visibility="Collapsed"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                    <StackPanel x:Name="PreviewPanel"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 5. Ripristino -->
+            <Grid x:Name="StepRun" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Ripristino in corso…"/>
+                    <ProgressBar x:Name="RunBar" Maximum="100" Height="20" Margin="0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="File" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunFiles" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="1"><TextBlock Text="Dati" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunBytes" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Velocità" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunSpeed" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        <StackPanel Grid.Column="3"><TextBlock Text="Tempo residuo" Style="{StaticResource MutedText}"/><TextBlock x:Name="RunEta" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="RunCurrent" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,8"/>
+                    <TextBlock Text="Avvisi ed errori:" Margin="0,6,0,4"/>
+                </StackPanel>
+                <ListBox x:Name="RunLog" Grid.Row="1" FontFamily="Consolas" FontSize="12"/>
+            </Grid>
+
+            <!-- 6. Report -->
+            <ScrollViewer x:Name="StepReport" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="860" HorizontalAlignment="Left">
+                    <TextBlock x:Name="ReportTitle" Style="{StaticResource H1}"/>
+                    <TextBlock x:Name="ReportOutcome" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                    <TextBlock x:Name="ReportDetails" Style="{StaticResource MutedText}"/>
+                    <WrapPanel Margin="0,12,0,0">
+                        <Button x:Name="OpenReportButton" Style="{StaticResource PrimaryButton}" Content="Apri il report" Click="OpenReport_Click"/>
+                    </WrapPanel>
+                    <StackPanel x:Name="ManualPanel" Margin="0,12,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+            <DockPanel>
+                <Button x:Name="CancelButton" DockPanel.Dock="Left" Content="{DynamicResource Wizard.Cancel}" Click="Cancel_Click"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BackButton" Content="{DynamicResource Wizard.Back}" Click="Back_Click"/>
+                    <Button x:Name="NextButton" Style="{StaticResource PrimaryButton}" Content="{DynamicResource Wizard.Next}" Click="Next_Click" MinWidth="140"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

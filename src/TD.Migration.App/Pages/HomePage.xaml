@@ -1,0 +1,61 @@
+<UserControl x:Class="TD.Migration.App.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="TileIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+        <Style x:Key="TileTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="TileDesc" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="{DynamicResource Home.Welcome}" Style="{StaticResource H1}"/>
+            <TextBlock Text="{DynamicResource Home.Subtitle}" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+            <UniformGrid Columns="4">
+                <Button Style="{StaticResource TileButton}" Click="Transfer_Click">
+                    <StackPanel><TextBlock Text="&#xE898;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Transfer}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Transfer.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Receive_Click">
+                    <StackPanel><TextBlock Text="&#xE896;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Receive}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Receive.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Backup_Click">
+                    <StackPanel><TextBlock Text="&#xE74E;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Backup}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Backup.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Restore_Click">
+                    <StackPanel><TextBlock Text="&#xE777;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Restore}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Restore.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Recover_Click">
+                    <StackPanel><TextBlock Text="&#xEDA2;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Recover}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Recover.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Analyze_Click">
+                    <StackPanel><TextBlock Text="&#xE721;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Analyze}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Analyze.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="History_Click">
+                    <StackPanel><TextBlock Text="&#xE81C;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.History}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.History.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource TileButton}" Click="Settings_Click">
+                    <StackPanel><TextBlock Text="&#xE713;" Style="{StaticResource TileIcon}"/><TextBlock Text="{DynamicResource Home.Settings}" Style="{StaticResource TileTitle}"/><TextBlock Text="{DynamicResource Home.Settings.Desc}" Style="{StaticResource TileDesc}"/></StackPanel>
+                </Button>
+            </UniformGrid>
+            <Border Style="{StaticResource InfoBox}" Margin="8,12,8,0">
+                <TextBlock TextWrapping="Wrap">
+                    <Run FontWeight="SemiBold">Come funziona:</Run>
+                    <Run>sul vecchio PC scegli «Trasferisci da questo PC» (o «Recupera dati da un vecchio disco») e salva su disco esterno o NAS; sul nuovo PC scegli «Ricevi dati su questo PC». Il trasferimento diretto via rete locale arriverà con la versione 0.3.</Run>
+                </TextBlock>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

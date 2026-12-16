@@ -1,0 +1,35 @@
+<UserControl x:Class="TD.Migration.App.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource H1}" Text="Impostazioni"/>
+            <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="Aspetto" Margin="0,0,0,6"/>
+                    <RadioButton x:Name="ThemeSystem" GroupName="theme" Content="Come Windows" Checked="Theme_Checked"/>
+                    <RadioButton x:Name="ThemeLight" GroupName="theme" Content="Chiaro" Checked="Theme_Checked"/>
+                    <RadioButton x:Name="ThemeDark" GroupName="theme" Content="Scuro" Checked="Theme_Checked"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Modalità"/>
+                    <CheckBox x:Name="AdvancedCheck" Content="Modalità avanzata per tecnici (cartelle personalizzate, tutti gli elementi, copie in parallelo)" Checked="Advanced_Changed" Unchecked="Advanced_Changed"/>
+                    <TextBlock Style="{StaticResource H2}" Text="Prestazioni"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Copie in parallelo predefinite:" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="ParallelBox" Width="70" Margin="8,0,0,0" SelectionChanged="Parallel_Changed"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="Lingua"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="Italiano. L'interfaccia è predisposta per altre lingue (file Strings)."/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H2}" Text="Informazioni" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="AboutText" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="Cartella dati del programma" Click="DataFolder_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
