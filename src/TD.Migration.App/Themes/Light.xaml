@@ -6,10 +6,10 @@
     <SolidColorBrush x:Key="Fg" Color="#1D2939"/>
     <SolidColorBrush x:Key="Muted" Color="#5D6B82"/>
     <SolidColorBrush x:Key="Line" Color="#D9DEE6"/>
-    <SolidColorBrush x:Key="Accent" Color="#0B5CAD"/>
-    <SolidColorBrush x:Key="AccentHover" Color="#094C8F"/>
+    <SolidColorBrush x:Key="Accent" Color="#035BA6"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#004485"/>
     <SolidColorBrush x:Key="AccentFg" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Ok" Color="#067647"/>
+    <SolidColorBrush x:Key="Ok" Color="#328800"/>
     <SolidColorBrush x:Key="Warn" Color="#B54708"/>
     <SolidColorBrush x:Key="Danger" Color="#B42318"/>
     <SolidColorBrush x:Key="InfoBg" Color="#E8F1FB"/>

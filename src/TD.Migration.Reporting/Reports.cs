@@ -213,18 +213,28 @@ public static class ReportWriter
 
     private static string E(string? s) => WebUtility.HtmlEncode(s ?? "");
 
+    /// <summary>Logo ufficiale Tecnico Digitale incorporato come immagine (data URI), così il report resta un file unico.</summary>
+    private static readonly Lazy<string> LogoDataUri = new(() =>
+    {
+        using var stream = typeof(ReportWriter).Assembly.GetManifestResourceStream("TD.Migration.Reporting.logo.svg");
+        if (stream is null) return "";
+        using var ms = new MemoryStream();
+        stream.CopyTo(ms);
+        return "data:image/svg+xml;base64," + Convert.ToBase64String(ms.ToArray());
+    });
+
     public static string RenderHtml(ReportData d)
     {
         var sb = new StringBuilder();
         var when = $"{d.Started:dd/MM/yyyy HH:mm} · durata {d.Duration:hh\\:mm\\:ss}" + (d.Simulated ? " · SIMULAZIONE: nessun dato modificato" : "");
-        var color = d.OutcomeLevel switch { "error" => "#b42318", "warn" => "#b54708", _ => "#067647" };
+        var color = d.OutcomeLevel switch { "error" => "#b42318", "warn" => "#b54708", _ => "#328800" };
         sb.Append($$"""
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{E(d.Title)}} – {{E(AppInfo.ProductName)}}</title>
 <style>
-:root{--ink:#1d2939;--muted:#667085;--line:#e4e7ec;--brand:#0b5cad;--bg:#f8fafc}
+:root{--ink:#1d2939;--muted:#667085;--line:#e4e7ec;--brand:#035ba6;--bg:#f8fafc}
 *{box-sizing:border-box}body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0;padding:32px;line-height:1.45}
 .page{max-width:1000px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:32px 40px}
 header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--brand);padding-bottom:16px;margin-bottom:24px}
@@ -240,7 +250,7 @@ footer{margin-top:32px;color:var(--muted);font-size:12px;border-top:1px solid va
 @media print{body{background:#fff;padding:0}.page{border:0;padding:0} }
 </style></head><body><div class="page">
 <header><div><h1>{{E(d.Title)}}</h1><div class="muted">{{when}}</div></div>
-<div class="brand">{{E(AppInfo.Manufacturer)}}<small>{{E(AppInfo.ProductName)}} {{E(d.ToolVersion)}}<br>{{E(AppInfo.Website)}}</small></div></header>
+<div class="brand">{{(LogoDataUri.Value.Length > 0 ? $"<img src=\"{LogoDataUri.Value}\" alt=\"Tecnico Digitale\" style=\"height:56px;display:block;margin-bottom:4px\">" : E(AppInfo.Manufacturer))}}<small>{{E(AppInfo.ProductName)}} {{E(d.ToolVersion)}}<br>{{E(AppInfo.Website)}}</small></div></header>
 <div class="outcome">{{E(d.Outcome)}}</div>
 <div class="grid">
 <div class="card"><span>Computer sorgente</span><b style="font-size:15px">{{E(d.SourceComputer)}}</b><span>{{E(d.SourceOs)}}</span></div>

@@ -3,6 +3,9 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) · versionamento semantico.
 
 ## [Non rilasciato]
+### Modificato
+- Identità visiva ufficiale Tecnico Digitale: icona dell'app dal simbolo del marchio con distintivo di migrazione, simbolo nell'intestazione, logo completo nei report HTML, colori dei temi allineati alla palette del marchio.
+
 ### Corretto
 - Test di scollegamento del disco reso affidabile su Windows (la destinazione sparita viene simulata senza spostare cartelle con file aperti).
 - GitHub Actions aggiornate (checkout/setup-dotnet v5).
