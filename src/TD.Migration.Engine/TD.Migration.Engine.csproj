@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\TD.Migration.Core\TD.Migration.Core.csproj" />
+    <ProjectReference Include="..\TD.Migration.Security\TD.Migration.Security.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>TD.Migration.Engine</RootNamespace>
+  </PropertyGroup>
+</Project>

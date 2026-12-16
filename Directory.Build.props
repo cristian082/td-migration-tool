@@ -1,0 +1,26 @@
+<Project>
+  <!-- Impostazioni comuni a tutti i progetti di TD Migration Tool -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2.0-alpha</InformationalVersion>
+    <Company>Tecnico Digitale – CRISOFT di Cristiano Salidu</Company>
+    <Product>TD Migration Tool</Product>
+    <Copyright>© 2026 Tecnico Digitale – CRISOFT di Cristiano Salidu. Tutti i diritti riservati.</Copyright>
+    <Authors>Tecnico Digitale</Authors>
+    <NeutralLanguage>it-IT</NeutralLanguage>
+    <Deterministic>true</Deterministic>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Nessuna telemetria dell'SDK nei build CI -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Le API Windows sono protette da controlli OperatingSystem.IsWindows() -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TD_OFFLINE)' == '1'">
+    <!-- Ambienti senza accesso a nuget.org: niente controllo vulnerabilità online -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

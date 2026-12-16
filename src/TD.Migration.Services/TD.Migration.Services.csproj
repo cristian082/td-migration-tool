@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>TD.Migration.Services</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TD.Migration.Core\TD.Migration.Core.csproj" />
+    <ProjectReference Include="..\TD.Migration.Discovery\TD.Migration.Discovery.csproj" />
+    <ProjectReference Include="..\TD.Migration.Engine\TD.Migration.Engine.csproj" />
+    <ProjectReference Include="..\TD.Migration.Applications\TD.Migration.Applications.csproj" />
+    <ProjectReference Include="..\TD.Migration.Network\TD.Migration.Network.csproj" />
+    <ProjectReference Include="..\TD.Migration.Reporting\TD.Migration.Reporting.csproj" />
+  </ItemGroup>
+</Project>
