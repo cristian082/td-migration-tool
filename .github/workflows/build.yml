@@ -43,6 +43,7 @@ jobs:
             artifacts/*.zip
             artifacts/SHA256SUMS.txt
             artifacts/test-results.txt
+          retention-days: 3
 
   release:
     name: Pubblica release
