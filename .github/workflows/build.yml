@@ -47,7 +47,7 @@ jobs:
 
   release:
     name: Pubblica release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: [test-linux, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -57,10 +57,21 @@ jobs:
         with:
           name: td-migration-tool-win-x64
           path: dist
-      - name: Crea release su GitHub
+      - name: Release della versione (tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/SHA256SUMS.txt \
             --repo "${GITHUB_REPOSITORY}" --title "TD Migration Tool ${GITHUB_REF_NAME}" \
             --notes "Eseguibili non firmati digitalmente. Verificare i checksum SHA-256." --prerelease
+      - name: Aggiorna la release "Ultima versione" (ogni push su main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima-versione --repo "${GITHUB_REPOSITORY}" --cleanup-tag --yes || true
+          gh release create ultima-versione dist/*.zip dist/SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --prerelease \
+            --title "Ultima versione (sviluppo)" \
+            --notes "Compilazione automatica dell'ultimo commit su main (${GITHUB_SHA::7}), test superati su Windows e Linux. Eseguibili non firmati digitalmente: verificare i checksum SHA-256."
